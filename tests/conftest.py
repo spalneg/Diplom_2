@@ -3,6 +3,7 @@ import string
 import pytest
 from urls import *
 from user_client import UserClient
+from order_client import OrderClient
 
 
 
@@ -31,3 +32,7 @@ def register_new_user_and_return_response_data():
 
     token = response.json()["accessToken"]
     user.delete(token)
+
+@pytest.fixture
+def order():
+    return OrderClient()   
