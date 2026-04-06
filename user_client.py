@@ -4,7 +4,7 @@ import allure
 
 class UserClient:
 
-    @allure.step('Создать пользователя')
+    @allure.step('Создание пользователя')
     def create(self, email=None, password=None, name=None):
         payload = {}
         if email:
