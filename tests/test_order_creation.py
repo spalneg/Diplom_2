@@ -1,6 +1,4 @@
-from user_client import UserClient
-from order_client import OrderClient
-import pytest
+from data import *
 import allure
 
 
@@ -11,44 +9,40 @@ class TestOrderCreation:
     'создание заказа с существующим ингредиентом и токеном, проверка кода и тела ответа')
     def test_create_order_with_auth_and_ingredients(self, register_new_user_and_return_response_data, order):
         token = register_new_user_and_return_response_data["response"].json()["accessToken"]
-        ingredients = ["61c0c5a71d1f82001bdaaa6c"]  
+         
+        response = order.create_order(VALID_INGREDIENTS, token)
         
-        response = order.create_order(ingredients, token)
-        
-        assert response.status_code == 200
-        assert response.json()["success"] == True
+        assert response.status_code == EXPECTED_ORDER_SUCCESS["status_code"]
+        assert response.json()["success"] == EXPECTED_ORDER_SUCCESS["success"]
 
     @allure.title('Проверка успешного создания заказа без токена авторизации вопреки документации:)')
     @allure.description('создание заказа с существующим ингредиентом и без токена, проверка кода и тела ответа')
     def test_create_order_without_auth(self, order):
-        ingredients = ["61c0c5a71d1f82001bdaaa6c"]  
+          
+        response = order.create_order(VALID_INGREDIENTS)
         
-        response = order.create_order(ingredients)
-        
-        assert response.status_code == 200
-        assert response.json()["success"] == True
+        assert response.status_code == EXPECTED_ORDER_SUCCESS["status_code"]
+        assert response.json()["success"] == EXPECTED_ORDER_SUCCESS["success"]
 
     @allure.title('Проверка ошибки создания заказа без ингредиентов')
     @allure.description('Создание нового пользователя и получение токена, ' \
     'создание заказа без ингредиентов, проверка кода и тела ответа')
     def test_create_order_without_ingredients(self, register_new_user_and_return_response_data, order):
         token = register_new_user_and_return_response_data["response"].json()["accessToken"]
-        ingredients = []
 
-        response = order.create_order(ingredients, token)
+        response = order.create_order([], token)
         
-        assert response.status_code == 400
-        assert response.json()["success"] == False
-        assert response.json()["message"] == "Ingredient ids must be provided"
+        assert response.status_code == EXPECTED_ORDER_NO_INGREDIENTS["status_code"]
+        assert response.json()["success"] == EXPECTED_ORDER_NO_INGREDIENTS["success"]
+        assert response.json()["message"] == EXPECTED_ORDER_NO_INGREDIENTS["message"]
 
     @allure.title('Проверка ошибки создания заказа с несуществующим ингредиентом')
     @allure.description('Создание нового пользователя и получение токена, ' \
     'создание заказа с невалидным хешем ингредиента, проверка кода и тела ответа')
     def test_create_order_with_fake_ingredients(self, register_new_user_and_return_response_data, order):
         token = register_new_user_and_return_response_data["response"].json()["accessToken"]
-        ingredients = ["42c0c5a71d1f88881bdaaa7c"]
-
-        response = order.create_order(ingredients, token)
+    
+        response = order.create_order(FAKE_INGREDIENTS, token)
         
-        assert response.status_code == 400
-        assert response.json()["success"] == False
+        assert response.status_code == EXPECTED_ORDER_FAKE_INGREDIENTS["status_code"]
+        assert response.json()["success"] == EXPECTED_ORDER_FAKE_INGREDIENTS["success"]
