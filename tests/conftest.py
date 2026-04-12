@@ -30,4 +30,12 @@ def register_new_user_and_return_response_data():
 
 @pytest.fixture
 def order():
-    return OrderClient()   
+    return OrderClient()  
+
+@pytest.fixture
+def delete_user_after_test():
+    token_holder = {}
+    yield token_holder
+    token = token_holder.get("token")
+    if token:
+        UserClient().delete(token) 

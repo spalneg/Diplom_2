@@ -9,18 +9,15 @@ class TestUserCreation:
     
     @allure.title('Проверка кода и текста ответа при успешном создании пользователя ')
     @allure.description('Создание нового пользователя и проверка кода и текста ответа')    
-    def test_user_is_created(self):
+    def test_user_is_created(self, delete_user_after_test):
         user = UserClient()
         email = f'{generate_random_string(10)}@test.com'
         
         response = user.create(email, USER_PASSWORD, USER_NAME)
-        
+        delete_user_after_test["token"] = response.json()["accessToken"]
+
         assert response.status_code == EXPECTED_USER_CREATED["status_code"]
         assert response.json()["success"] == EXPECTED_USER_CREATED["success"]
-
-        token = response.json()["accessToken"]
-        user.delete(token)
-
 
     @allure.title('Проверка ошибки создания двух одинаковых пользователей')
     @allure.description('Успешное создание пользователя, проверка кода и текста ошибки при попытке создать пользователя с одинаковыми данными почты, пароля, имени')
